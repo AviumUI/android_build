@@ -1248,3 +1248,5 @@ if [ -z "${CCACHE_EXEC}" ]; then
     fi
 
 export ANDROID_BUILD_TOP=$(gettop)
+
+. $ANDROID_BUILD_TOP/vendor/avium/build/envsetup.sh
