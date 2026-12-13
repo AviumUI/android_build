@@ -496,6 +496,10 @@ endif
 # See envsetup.mk for a description of SCAN_EXCLUDE_DIRS
 FIND_LEAVES_EXCLUDES := $(addprefix --prune=, $(SCAN_EXCLUDE_DIRS) .repo .git)
 
+ifneq ($(AVIUM_BUILD)$(LINEAGE_BUILD),)
+-include vendor/avium/config/BoardConfigAvium.mk
+endif
+
 # The build system exposes several variables for where to find the kernel
 # headers:
 #   TARGET_DEVICE_KERNEL_HEADERS is automatically created for the current
@@ -1393,6 +1397,13 @@ endif
 # Make ANDROID Soong config variables visible to Android.mk files, for
 # consistency with those defined in BoardConfig.mk files.
 include $(BUILD_SYSTEM)/android_soong_config_vars.mk
+
+ifneq ($(AVIUM_BUILD)$(LINEAGE_BUILD),)
+ifneq ($(wildcard vendor/avium/sepolicy/sepolicy.mk),)
+## Include global Avium / Lineage-compatible SELinux policies last
+$(eval include vendor/avium/sepolicy/sepolicy.mk)
+endif
+endif
 
 # EMMA_INSTRUMENT is set to true when coverage is enabled. Creates a suffix to
 # differeciate the coverage version of ninja files. This will save 5 minutes of
