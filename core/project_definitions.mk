@@ -22,3 +22,4 @@
 # Include definitions for prebuilt SDK, if present.
 #
 -include prebuilts/sdk/current/definitions.mk
+-include vendor/avium/build/core/definitions.mk
