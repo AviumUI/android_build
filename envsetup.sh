@@ -455,6 +455,17 @@ function _lunch_meat()
     local release=$2
     local variant=$3
 
+    if [[ "$product" == avium_* ]]; then
+        export AVIUM_BUILD="${product#avium_}"
+        export LINEAGE_BUILD="${product#avium_}"
+    elif [[ "$product" == lineage_* ]]; then
+        export AVIUM_BUILD="${product#lineage_}"
+        export LINEAGE_BUILD="${product#lineage_}"
+    else
+        unset AVIUM_BUILD
+        unset LINEAGE_BUILD
+    fi
+
     TARGET_PRODUCT=$product \
     TARGET_RELEASE=$release \
     TARGET_BUILD_VARIANT=$variant \
@@ -1246,5 +1257,8 @@ if [ -z "${CCACHE_EXEC}" ]; then
     else
         echo "Error: ccache not found. Please install ccache." >&2
     fi
+fi
 
 export ANDROID_BUILD_TOP=$(gettop)
+
+. $ANDROID_BUILD_TOP/vendor/avium/build/envsetup.sh
