@@ -604,7 +604,7 @@ define enforce-product-packages-exist-internal
 endef
 define enforce-product-packages-exist
   $(eval current_mk := $(strip $(word 1,$(_include_stack)))) \
-  $(enforce-product-packages-exist-internal,$(current_mk),$(1))
+  $(call enforce-product-packages-exist-internal,$(current_mk),$(1))
 endef
 
 #

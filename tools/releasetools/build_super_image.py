@@ -182,7 +182,7 @@ def BuildSuperImage(inp, out, force_non_sparse=False):
 
   if isinstance(inp, dict):
     logger.info("Building super image from info dict...")
-    return BuildSuperImageFromDict(inp, out, force_non_sparse=False)
+    return BuildSuperImageFromDict(inp, out, force_non_sparse=force_non_sparse)
 
   if isinstance(inp, str):
     if os.path.isdir(inp):
@@ -195,7 +195,8 @@ def BuildSuperImage(inp, out, force_non_sparse=False):
 
     if os.path.isfile(inp):
       logger.info("Building super image from info dict...")
-      return BuildSuperImageFromDict(common.LoadDictionaryFromFile(inp), out)
+      return BuildSuperImageFromDict(
+          common.LoadDictionaryFromFile(inp), out, force_non_sparse=force_non_sparse)
 
   raise ValueError("{} is not a dictionary or a valid path".format(inp))
 
