@@ -1,3 +1,2 @@
-on early-init
-    # Reboot if BOARD_VNDK_VERSION is not defined
-    exec - root -- /system/bin/reboot bootloader
+# Android 15+ (ro.board.api_level >= 202404) deprecated VNDK and no longer defines
+# ro.vndk.version. Do not reboot to bootloader when ro.vndk.version is unset.
