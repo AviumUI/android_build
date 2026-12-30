@@ -496,11 +496,22 @@ endif
 # See envsetup.mk for a description of SCAN_EXCLUDE_DIRS
 FIND_LEAVES_EXCLUDES := $(addprefix --prune=, $(SCAN_EXCLUDE_DIRS) .repo .git)
 
-ifeq ($(AVIUM_BUILD)$(LINEAGE_BUILD),)
-ifneq ($(filter avium_% lineage_%,$(TARGET_PRODUCT)),)
+ifeq ($(AVIUM_BUILD),)
+ifneq ($(LINEAGE_BUILD),)
+AVIUM_BUILD := $(patsubst lineage_%,%,$(patsubst avium_%,%,$(LINEAGE_BUILD)))
+else ifneq ($(filter avium_% lineage_%,$(TARGET_PRODUCT)),)
 AVIUM_BUILD := $(patsubst lineage_%,%,$(patsubst avium_%,%,$(TARGET_PRODUCT)))
+endif
+else
+AVIUM_BUILD := $(patsubst lineage_%,%,$(patsubst avium_%,%,$(AVIUM_BUILD)))
+endif
+
+ifeq ($(LINEAGE_BUILD),)
+ifneq ($(AVIUM_BUILD),)
 LINEAGE_BUILD := $(AVIUM_BUILD)
 endif
+else
+LINEAGE_BUILD := $(patsubst lineage_%,%,$(patsubst avium_%,%,$(LINEAGE_BUILD)))
 endif
 
 ifneq ($(AVIUM_BUILD)$(LINEAGE_BUILD),)
