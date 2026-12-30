@@ -241,6 +241,17 @@ func (ni *NoticeIndex) InputFiles() []string {
 	return files
 }
 
+// SourceInputFiles returns the non-metadata files read during indexing
+// (license text files and project METADATA files), omitting generated meta_lic
+// files when callers already track meta_lic edges via Ninja implicits.
+func (ni *NoticeIndex) SourceInputFiles() []string {
+	projectMeta := ni.pmix.AllMetadataFiles()
+	files := make([]string, 0, len(ni.files)+len(projectMeta))
+	files = append(files, ni.files...)
+	files = append(files, projectMeta...)
+	return files
+}
+
 // HashLibs returns the ordered array of library names using the license text
 // hashed as `h`.
 func (ni *NoticeIndex) HashLibs(h hash) []string {

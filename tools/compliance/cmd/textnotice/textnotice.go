@@ -40,16 +40,17 @@ var (
 )
 
 type context struct {
-	stdout      io.Writer
-	stderr      io.Writer
-	rootFS      fs.FS
-	product     string
-	stripPrefix []string
-	title       string
-	deps        *[]string
-	filter      bool
-	filterTo    map[string]struct{}
-	replace     []stringPair
+	stdout          io.Writer
+	stderr          io.Writer
+	rootFS          fs.FS
+	product         string
+	stripPrefix     []string
+	title           string
+	deps            *[]string
+	filter          bool
+	filterTo        map[string]struct{}
+	replace         []stringPair
+	omitMetaLicDeps bool
 }
 
 func (ctx context) postprocessInstallPath(installPath string) string {
@@ -178,6 +179,7 @@ Options:
 	filter := flags.Bool("filter", false, "Enabling flag for filtering. Should be accompanied by filter_to to specify the filter")
 	filterTo := newMultiStringSet(flags, "filter_to", "Only list these files in the notice file. Only active if -filter is true. (to allow filtering to empty lists)")
 	replace := newMultiStringPair(flags, "replace", "A src:::dst formatted replacement to apply to the filepaths.")
+	omitMetaLicDeps := flags.Bool("omit_meta_lic_deps", false, "Omit generated meta_lic files from depfile output.")
 	title := flags.String("title", "", "The title of the notice file.")
 
 	flags.Parse(expandedArgs)
@@ -231,16 +233,17 @@ Options:
 	var deps []string
 
 	ctx := &context{
-		stdout:      ofile,
-		stderr:      os.Stderr,
-		rootFS:      compliance.FS,
-		product:     *product,
-		stripPrefix: *stripPrefix,
-		title:       *title,
-		deps:        &deps,
-		filter:      *filter,
-		filterTo:    *filterTo,
-		replace:     *replace,
+		stdout:          ofile,
+		stderr:          os.Stderr,
+		rootFS:          compliance.FS,
+		product:         *product,
+		stripPrefix:     *stripPrefix,
+		title:           *title,
+		deps:            &deps,
+		filter:          *filter,
+		filterTo:        *filterTo,
+		replace:         *replace,
+		omitMetaLicDeps: *omitMetaLicDeps,
 	}
 
 	err := textNotice(ctx, flags.Args()...)
@@ -321,7 +324,11 @@ func textNotice(ctx *context, files ...string) error {
 		fmt.Fprintln(ctx.stdout)
 	}
 
-	*ctx.deps = ni.InputFiles()
+	if ctx.omitMetaLicDeps {
+		*ctx.deps = ni.SourceInputFiles()
+	} else {
+		*ctx.deps = ni.InputFiles()
+	}
 	sort.Strings(*ctx.deps)
 
 	return nil

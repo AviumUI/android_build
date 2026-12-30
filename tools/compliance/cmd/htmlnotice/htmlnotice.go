@@ -39,14 +39,15 @@ var (
 )
 
 type context struct {
-	stdout      io.Writer
-	stderr      io.Writer
-	rootFS      fs.FS
-	includeTOC  bool
-	product     string
-	stripPrefix []string
-	title       string
-	deps        *[]string
+	stdout          io.Writer
+	stderr          io.Writer
+	rootFS          fs.FS
+	includeTOC      bool
+	product         string
+	stripPrefix     []string
+	title           string
+	deps            *[]string
+	omitMetaLicDeps bool
 }
 
 func (ctx context) strip(installPath string) string {
@@ -119,6 +120,7 @@ Options:
 	product := flags.String("product", "", "The name of the product for which the notice is generated.")
 	stripPrefix := newMultiString(flags, "strip_prefix", "Prefix to remove from paths. i.e. path to root (multiple allowed)")
 	title := flags.String("title", "", "The title of the notice file.")
+	omitMetaLicDeps := flags.Bool("omit_meta_lic_deps", false, "Omit generated meta_lic files from depfile output.")
 
 	flags.Parse(expandedArgs)
 
@@ -164,7 +166,7 @@ Options:
 
 	var deps []string
 
-	ctx := &context{ofile, os.Stderr, compliance.FS, *includeTOC, *product, *stripPrefix, *title, &deps}
+	ctx := &context{ofile, os.Stderr, compliance.FS, *includeTOC, *product, *stripPrefix, *title, &deps, *omitMetaLicDeps}
 
 	err := htmlNotice(ctx, flags.Args()...)
 	if err != nil {
@@ -298,7 +300,11 @@ func htmlNotice(ctx *context, files ...string) error {
 	}
 	fmt.Fprintln(ctx.stdout, "</body></html>")
 
-	*ctx.deps = ni.InputFiles()
+	if ctx.omitMetaLicDeps {
+		*ctx.deps = ni.SourceInputFiles()
+	} else {
+		*ctx.deps = ni.InputFiles()
+	}
 	sort.Strings(*ctx.deps)
 
 	return nil
