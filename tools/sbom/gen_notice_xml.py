@@ -42,6 +42,7 @@ import hashlib
 import metadata_file_pb2
 import os
 import queue
+import re
 import xml.sax.saxutils
 
 
@@ -75,16 +76,25 @@ def log(*info):
       print(i)
 
 
+# XML 1.0 excludes form feeds and other controls, even in CDATA.
+# Keep license page breaks readable without modifying the source files.
+def xml_text(value):
+  return re.sub(r'[\x00-\x08\x0b\x0e-\x1f\ud800-\udfff\ufffe\uffff]',
+                lambda m: ascii(m.group(0))[1:-1], value.replace('\f', '\n'))
+
+
 def new_file_name_tag(file_metadata, package_name, content_id):
   file_path = file_metadata['installed_file'].removeprefix(args.product_out)
   lib = 'Android'
   if package_name:
     lib = package_name
-  return f'<file-name contentId="{content_id}" lib="{lib}">{file_path}</file-name>\n'
+  lib = xml.sax.saxutils.quoteattr(xml_text(lib))
+  file_path = xml.sax.saxutils.escape(xml_text(file_path))
+  return f'<file-name contentId="{content_id}" lib={lib}>{file_path}</file-name>\n'
 
 
 def new_file_content_tag(content_id, license_text):
-  escaped_license_text = xml.sax.saxutils.escape(license_text, {'\t': '&#x9;', '\n': '&#xA;', '\r': '&#xD;'})
+  escaped_license_text = xml.sax.saxutils.escape(xml_text(license_text), {'\t': '&#x9;', '\n': '&#xA;', '\r': '&#xD;'})
   return f'<file-content contentId="{content_id}"><![CDATA[{escaped_license_text}]]></file-content>\n\n'
 
 def get_metadata_file_path(file_metadata):

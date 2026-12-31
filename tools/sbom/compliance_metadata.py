@@ -227,6 +227,14 @@ class MetadataDb:
     rows = cursor.fetchall()
     cursor.close()
     if rows:
+      # A Java module may re-export a dependency's JAR as an output.
+      # Prefer its actual Soong producer when a unique path matches. Keep
+      # the existing fallback for non-Soong and ambiguous paths.
+      if len(rows) > 1:
+        owners = [r for r in rows
+                  if f"/.intermediates/{r['package']}/{r['name']}/" in '/' + built_file]
+        if len(owners) == 1:
+          return dict(owners[0])
       soong_module = dict(zip(rows[0].keys(), rows[0]))
       return soong_module
 
